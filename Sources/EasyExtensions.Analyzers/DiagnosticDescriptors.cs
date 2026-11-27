@@ -158,5 +158,25 @@ namespace EasyExtensions.Analyzers
 			isEnabledByDefault: true,
 			description: "Use explicit local variable types except for LINQ, anonymous types, tuple deconstruction, and generic object construction with a visible type. Anonymous foreach and out variables are also allowed.",
 			customTags: EnforcedSeverityTags);
+
+		public static readonly DiagnosticDescriptor DbContextMember = new(
+			DiagnosticIds.DbContextMember,
+			"Keep DbContext declarations limited to DbSets",
+			"Declare only DbSet properties, DbSet fields, and constructors without a body or with an empty body in a DbContext",
+			"EntityFrameworkCore",
+			DiagnosticSeverity.Error,
+			isEnabledByDefault: true,
+			description: "Additional members of DbContext subclasses, including EF lifecycle overrides, require an explicit local suppression.",
+			customTags: EnforcedSeverityTags);
+
+		public static readonly DiagnosticDescriptor DictionaryColumnType = new(
+			DiagnosticIds.DictionaryColumnType,
+			"Do not specify a column type for a dictionary property",
+			"Remove TypeName from the Column attribute on dictionary property '{0}'",
+			"EntityFrameworkCore",
+			DiagnosticSeverity.Error,
+			isEnabledByDefault: true,
+			description: "Leave the column type of a dictionary property to the EF Core provider.",
+			customTags: EnforcedSeverityTags);
 	}
 }

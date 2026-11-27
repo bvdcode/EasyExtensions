@@ -26,7 +26,9 @@ namespace EasyExtensions.Analyzers.Tests
 				new EntityPropertyInitializerAnalyzer(),
 				new EnumDtoAnalyzer(),
 				new ExplicitLocalVariableTypeAnalyzer(),
-				new EfUntrackedMutationAnalyzer()
+				new EfUntrackedMutationAnalyzer(),
+				new DbContextMemberAnalyzer(),
+				new DictionaryColumnTypeAnalyzer()
 			];
 
 			foreach (DiagnosticAnalyzer analyzer in analyzers)

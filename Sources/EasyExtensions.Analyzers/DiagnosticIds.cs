@@ -17,5 +17,7 @@ namespace EasyExtensions.Analyzers
 		public const string EnumDto = "EEX0013";
 		public const string ExplicitLocalVariableType = "EEX0014";
 		public const string EfUntrackedMutation = "EEX0015";
+		public const string DbContextMember = "EEX0016";
+		public const string DictionaryColumnType = "EEX0017";
 	}
 }

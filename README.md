@@ -82,6 +82,8 @@ The analyzer package enables the following build errors by default. Their severi
 | `EEX0013` | An enum is not duplicated by a same-named `*Dto` type. |
 | `EEX0014` | Local variables use explicit types, except where the inferred type is anonymous and cannot be named, plus the existing LINQ, tuple deconstruction, and visible generic construction exceptions. |
 | `EEX0015` | EF Core `ExecuteUpdate`, `ExecuteDelete`, and their async variants are prohibited, including method-group references. Modify tracked entities and use `SaveChanges` / `SaveChangesAsync` instead. |
+| `EEX0016` | DbContext subclasses declare instance `DbSet<T>` properties or fields and use primary or empty-bodied instance constructors. Other members, including `OnModelCreating`, `OnConfiguring`, and `ConfigureConventions` overrides, require a local suppression. |
+| `EEX0017` | Dictionary properties omit `TypeName` in `[Column]`. Use `[Column("metadata")]` to specify the column name. |
 
 `EEX0015` resolves EF Core method symbols, so unrelated methods with the same names are unaffected. Tracked `Add`, `Update`, `Remove`, their range variants, and read-only `AsNoTracking` queries remain allowed. Raw SQL is covered separately by `EEX0009`.
 

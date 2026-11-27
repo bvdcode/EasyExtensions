@@ -17,3 +17,5 @@ EEX0012 | EntityFrameworkCore | Error | EntityPropertyInitializerAnalyzer
 EEX0013 | Design | Error | EnumDtoAnalyzer
 EEX0014 | Style | Error | ExplicitLocalVariableTypeAnalyzer
 EEX0015 | EntityFrameworkCore | Error | EfUntrackedMutationAnalyzer
+EEX0016 | EntityFrameworkCore | Error | DbContextMemberAnalyzer
+EEX0017 | EntityFrameworkCore | Error | DictionaryColumnTypeAnalyzer
