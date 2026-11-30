@@ -21,3 +21,4 @@ EEX0016 | EntityFrameworkCore | Error | DbContextMemberAnalyzer
 EEX0017 | EntityFrameworkCore | Error | DictionaryColumnTypeAnalyzer
 EEX0018 | EntityFrameworkCore | Error | EntityColumnAnalyzer: explicit snake_case column names
 EEX0019 | EntityFrameworkCore | Error | EntityColumnAnalyzer: JsonElement with inferred jsonb storage
+EEX0020 | EntityFrameworkCore | Error | EntityTableNameAnalyzer: explicit snake_case table names

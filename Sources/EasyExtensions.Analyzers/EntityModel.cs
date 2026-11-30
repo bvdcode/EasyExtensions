@@ -1,13 +1,18 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Text.RegularExpressions;
 using Microsoft.CodeAnalysis;
 
 namespace EasyExtensions.Analyzers
 {
 	internal static class EntityModel
 	{
-		public static HashSet<INamedTypeSymbol> DiscoverEntityTypes(Compilation compilation)
+		private static readonly Regex SnakeCase = new(@"\A[a-z][a-z0-9]*(?:_[a-z0-9]+)*\z", RegexOptions.CultureInvariant);
+
+		public static HashSet<INamedTypeSymbol> DiscoverEntityTypes(
+			Compilation compilation,
+			bool includeUnregisteredBaseTypes = true)
 		{
 			List<INamedTypeSymbol> allTypes = SymbolHelpers
 				.GetAllNamedTypes(compilation.Assembly.GlobalNamespace)
@@ -17,7 +22,8 @@ namespace EasyExtensions.Analyzers
 
 			foreach (INamedTypeSymbol type in allTypes)
 			{
-				if (HasTableAttribute(type) || SymbolHelpers.IsEntity(type))
+				if (GetTableAttribute(type) is not null ||
+					((includeUnregisteredBaseTypes || !type.IsAbstract) && SymbolHelpers.IsEntity(type)))
 				{
 					AddEntity(type, entities, pendingEntities);
 				}
@@ -34,7 +40,10 @@ namespace EasyExtensions.Analyzers
 			while (pendingEntities.Count > 0)
 			{
 				INamedTypeSymbol entity = pendingEntities.Dequeue();
-				AddSourceBaseTypes(entity, compilation, entities, pendingEntities);
+				if (includeUnregisteredBaseTypes)
+				{
+					AddSourceBaseTypes(entity, compilation, entities, pendingEntities);
+				}
 
 				foreach (IPropertySymbol property in entity.GetMembers().OfType<IPropertySymbol>())
 				{
@@ -91,6 +100,16 @@ namespace EasyExtensions.Analyzers
 		public static AttributeData? GetColumnAttribute(IPropertySymbol property)
 		{
 			return SymbolHelpers.GetAttribute(property, "System.ComponentModel.DataAnnotations.Schema", "ColumnAttribute");
+		}
+
+		public static AttributeData? GetTableAttribute(INamedTypeSymbol type)
+		{
+			return SymbolHelpers.GetAttribute(type, "System.ComponentModel.DataAnnotations.Schema", "TableAttribute");
+		}
+
+		public static bool HasSnakeCaseName(AttributeData? attribute)
+		{
+			return attribute?.ConstructorArguments.FirstOrDefault().Value is string name && SnakeCase.IsMatch(name);
 		}
 
 		private static bool TryGetNavigationCandidate(
@@ -173,14 +192,6 @@ namespace EasyExtensions.Analyzers
 
 			entityType = null;
 			return false;
-		}
-
-		private static bool HasTableAttribute(INamedTypeSymbol type)
-		{
-			return SymbolHelpers.GetAttribute(
-				type,
-				"System.ComponentModel.DataAnnotations.Schema",
-				"TableAttribute") is not null;
 		}
 
 		public static bool HasComplexTypeAttribute(INamedTypeSymbol type)

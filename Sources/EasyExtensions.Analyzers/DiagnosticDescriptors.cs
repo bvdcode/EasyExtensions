@@ -198,5 +198,15 @@ namespace EasyExtensions.Analyzers
 			isEnabledByDefault: true,
 			description: "Npgsql maps JsonElement to jsonb by convention. Omit the explicit store type for scalar JSON columns.",
 			customTags: CompilationEndEnforcedSeverityTags);
+
+		public static readonly DiagnosticDescriptor EntityTableName = new(
+			DiagnosticIds.EntityTableName,
+			"Specify a snake_case table name",
+			"Give entity '{0}' a snake_case table name such as [Table(\"table_name\")]",
+			"EntityFrameworkCore",
+			DiagnosticSeverity.Error,
+			isEnabledByDefault: true,
+			description: "Specify the table name on the root entity of a mapped hierarchy. Any explicit table name on a derived or owned entity must also be snake_case.",
+			customTags: CompilationEndEnforcedSeverityTags);
 	}
 }

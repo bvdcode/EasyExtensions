@@ -2,7 +2,6 @@ using System;
 using System.Collections.Generic;
 using System.Collections.Immutable;
 using System.Linq;
-using System.Text.RegularExpressions;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.Diagnostics;
 
@@ -11,8 +10,6 @@ namespace EasyExtensions.Analyzers
 	[DiagnosticAnalyzer(LanguageNames.CSharp)]
 	public class EntityColumnAnalyzer : DiagnosticAnalyzer
 	{
-		private static readonly Regex SnakeCase = new(@"\A[a-z][a-z0-9]*(?:_[a-z0-9]+)*\z", RegexOptions.CultureInvariant);
-
 		public override ImmutableArray<DiagnosticDescriptor> SupportedDiagnostics =>
 			[DiagnosticDescriptors.EntityColumnName, DiagnosticDescriptors.EntityJsonColumn];
 
@@ -57,8 +54,7 @@ namespace EasyExtensions.Analyzers
 				return;
 			}
 
-			if (column?.ConstructorArguments.FirstOrDefault().Value is not string columnName ||
-				!SnakeCase.IsMatch(columnName))
+			if (!EntityModel.HasSnakeCaseName(column))
 			{
 				context.ReportDiagnostic(Diagnostic.Create(DiagnosticDescriptors.EntityColumnName, location, property.Name));
 			}

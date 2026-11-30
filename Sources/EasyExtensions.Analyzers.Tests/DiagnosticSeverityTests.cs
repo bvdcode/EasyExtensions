@@ -29,7 +29,8 @@ namespace EasyExtensions.Analyzers.Tests
 				new EfUntrackedMutationAnalyzer(),
 				new DbContextMemberAnalyzer(),
 				new DictionaryColumnTypeAnalyzer(),
-				new EntityColumnAnalyzer()
+				new EntityColumnAnalyzer(),
+				new EntityTableNameAnalyzer()
 			];
 
 			foreach (DiagnosticAnalyzer analyzer in analyzers)

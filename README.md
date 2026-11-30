@@ -86,6 +86,7 @@ The analyzer package enables the following build errors by default. Their severi
 | `EEX0017` | Dictionary properties omit `TypeName` in `[Column]`. Use `[Column("metadata")]` to specify the column name. |
 | `EEX0018` | EF entity properties stored in a column declare an explicit snake_case name with `[Column("column_name")]`. Navigation, unmapped, and computed properties without a mapping attribute are excluded. |
 | `EEX0019` | Scalar JSON columns use `JsonElement` or `JsonElement?` and omit `TypeName` in `[Column]`. Npgsql infers `jsonb` from the CLR type. |
+| `EEX0020` | EF entity roots declare an explicit snake_case table name with `[Table("table_name")]`. Derived and owned entities that share a table use the existing mapping. Any explicit table name on them must also be snake_case. |
 
 `EEX0015` resolves EF Core method symbols, so unrelated methods with the same names are unaffected. Tracked `Add`, `Update`, `Remove`, their range variants, and read-only `AsNoTracking` queries remain allowed. Raw SQL is covered separately by `EEX0009`.
 
