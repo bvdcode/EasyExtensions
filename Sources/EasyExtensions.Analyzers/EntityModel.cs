@@ -14,27 +14,12 @@ namespace EasyExtensions.Analyzers
 			Compilation compilation,
 			bool includeUnregisteredBaseTypes = true)
 		{
-			List<INamedTypeSymbol> allTypes = SymbolHelpers
-				.GetAllNamedTypes(compilation.Assembly.GlobalNamespace)
-				.ToList();
 			HashSet<INamedTypeSymbol> entities = new(SymbolEqualityComparer.Default);
 			Queue<INamedTypeSymbol> pendingEntities = new();
 
-			foreach (INamedTypeSymbol type in allTypes)
+			foreach (INamedTypeSymbol root in GetEntityRoots(compilation.Assembly.GlobalNamespace, includeUnregisteredBaseTypes))
 			{
-				if (GetTableAttribute(type) is not null ||
-					((includeUnregisteredBaseTypes || !type.IsAbstract) && SymbolHelpers.IsEntity(type)))
-				{
-					AddEntity(type, entities, pendingEntities);
-				}
-
-				foreach (IPropertySymbol property in type.GetMembers().OfType<IPropertySymbol>())
-				{
-					if (TryGetDbSetEntityType(property.Type, out INamedTypeSymbol? entityType))
-					{
-						AddEntity(entityType, entities, pendingEntities);
-					}
-				}
+				AddEntity(root, entities, pendingEntities);
 			}
 
 			while (pendingEntities.Count > 0)
@@ -60,6 +45,28 @@ namespace EasyExtensions.Analyzers
 			}
 
 			return entities;
+		}
+
+		private static IEnumerable<INamedTypeSymbol> GetEntityRoots(
+			INamespaceSymbol assemblyNamespace,
+			bool includeUnregisteredBaseTypes)
+		{
+			foreach (INamedTypeSymbol type in SymbolHelpers.GetAllNamedTypes(assemblyNamespace))
+			{
+				if (GetTableAttribute(type) is not null ||
+					((includeUnregisteredBaseTypes || !type.IsAbstract) && SymbolHelpers.IsEntity(type)))
+				{
+					yield return type;
+				}
+
+				foreach (IPropertySymbol property in type.GetMembers().OfType<IPropertySymbol>())
+				{
+					if (TryGetDbSetEntityType(property.Type, out INamedTypeSymbol? entityType) && entityType is not null)
+					{
+						yield return entityType;
+					}
+				}
+			}
 		}
 
 		public static bool TryGetNavigationTarget(
