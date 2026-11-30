@@ -25,7 +25,7 @@ namespace EasyExtensions.Analyzers.Tests
 				source,
 				analyzer: new EntityPropertyInitializerAnalyzer());
 
-			AssertDiagnostic(diagnostics);
+			AssertDiagnostic(diagnostics, "Remove the initializer for entity property 'IsActive'");
 		}
 
 		[Test]
@@ -45,7 +45,7 @@ namespace EasyExtensions.Analyzers.Tests
 				source,
 				analyzer: new EntityPropertyInitializerAnalyzer());
 
-			AssertDiagnostic(diagnostics);
+			AssertDiagnostic(diagnostics, "Remove the initializer for entity property 'Name'");
 		}
 
 		[Test]
@@ -85,7 +85,7 @@ namespace EasyExtensions.Analyzers.Tests
 				source,
 				analyzer: new EntityPropertyInitializerAnalyzer());
 
-			AssertDiagnostic(diagnostics);
+			AssertDiagnostic(diagnostics, "Use null! or remove the initializer for entity property 'Name'");
 		}
 
 		[Test]
@@ -125,7 +125,27 @@ namespace EasyExtensions.Analyzers.Tests
 				source,
 				analyzer: new EntityPropertyInitializerAnalyzer());
 
-			AssertDiagnostic(diagnostics);
+			AssertDiagnostic(diagnostics, "Use null! or remove the initializer for entity property 'ChunkHash'");
+		}
+
+		[Test]
+		public async Task NonEmptyCollection_ReportsEmptyCollectionFix()
+		{
+			const string source = """
+				using EasyExtensions.EntityFrameworkCore.Abstractions;
+				using System;
+				using System.Collections.Generic;
+
+				public class Customer : BaseEntity<Guid>
+				{
+					public ICollection<string> Tags { get; set; } = ["new"];
+				}
+				""";
+
+			ImmutableArray<Diagnostic> diagnostics = await AnalyzerTestRunner.GetDiagnosticsAsync(
+				source, analyzer: new EntityPropertyInitializerAnalyzer());
+
+			AssertDiagnostic(diagnostics, "Use [] or remove the initializer for entity property 'Tags'");
 		}
 
 		[Test]
@@ -172,10 +192,11 @@ namespace EasyExtensions.Analyzers.Tests
 			Assert.That(diagnostics, Is.Empty);
 		}
 
-		private static void AssertDiagnostic(ImmutableArray<Diagnostic> diagnostics)
+		private static void AssertDiagnostic(ImmutableArray<Diagnostic> diagnostics, string expectedMessage)
 		{
 			Assert.That(diagnostics.Length, Is.EqualTo(1));
 			Assert.That(diagnostics[0].Id, Is.EqualTo("EEX0012"));
+			Assert.That(diagnostics[0].GetMessage(), Is.EqualTo(expectedMessage));
 		}
 	}
 }

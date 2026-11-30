@@ -1,6 +1,7 @@
 using System.Collections.Immutable;
 using System.Threading.Tasks;
 using Microsoft.CodeAnalysis;
+using Microsoft.EntityFrameworkCore;
 using NUnit.Framework;
 
 namespace EasyExtensions.Analyzers.Tests
@@ -181,12 +182,28 @@ namespace EasyExtensions.Analyzers.Tests
 				analyzer: new DeleteBehaviorRestrictAnalyzer());
 
 			AssertDiagnostic(diagnostics, "EEX0004");
+			Assert.That(diagnostics[0].GetMessage(), Does.Contain("[DeleteBehavior(...)]"));
 		}
 
 		[Test]
-		public async Task DeleteBehavior_ReferenceNavigationUsesRestrict_DoesNotReportDiagnostic()
+		public async Task DeleteBehavior_ExplicitEnumValue_DoesNotReportDiagnostic([Values] DeleteBehavior behavior)
 		{
-			const string source = """
+			ImmutableArray<Diagnostic> diagnostics = await AnalyzeExplicitDeleteBehaviorAsync($"DeleteBehavior.{behavior}");
+
+			Assert.That(diagnostics, Is.Empty);
+		}
+
+		[Test]
+		public async Task DeleteBehavior_UndefinedEnumValue_ReportsDiagnostic()
+		{
+			ImmutableArray<Diagnostic> diagnostics = await AnalyzeExplicitDeleteBehaviorAsync("(DeleteBehavior)999");
+
+			AssertDiagnostic(diagnostics, "EEX0004");
+		}
+
+		private static Task<ImmutableArray<Diagnostic>> AnalyzeExplicitDeleteBehaviorAsync(string behavior)
+		{
+			string source = $$"""
 				using EasyExtensions.EntityFrameworkCore.Abstractions;
 				using Microsoft.EntityFrameworkCore;
 				using System;
@@ -199,16 +216,14 @@ namespace EasyExtensions.Analyzers.Tests
 				[Table("children")]
 				public class Child : BaseEntity<Guid>
 				{
-					[DeleteBehavior(DeleteBehavior.Restrict)]
+					[DeleteBehavior({{behavior}})]
 					public Parent Parent { get; set; } = null!;
 				}
 				""";
 
-			ImmutableArray<Diagnostic> diagnostics = await AnalyzerTestRunner.GetDiagnosticsAsync(
+			return AnalyzerTestRunner.GetDiagnosticsAsync(
 				source,
 				analyzer: new DeleteBehaviorRestrictAnalyzer());
-
-			Assert.That(diagnostics, Is.Empty);
 		}
 
 		[Test]
@@ -240,7 +255,7 @@ namespace EasyExtensions.Analyzers.Tests
 		}
 
 		[Test]
-		public async Task DeleteBehavior_CollectionWithRestrictedDependentNavigation_DoesNotReportDiagnostic()
+		public async Task DeleteBehavior_CollectionWithExplicitDependentBehavior_DoesNotReportDiagnostic()
 		{
 			const string source = """
 				using EasyExtensions.EntityFrameworkCore.Abstractions;
@@ -257,7 +272,7 @@ namespace EasyExtensions.Analyzers.Tests
 
 				public class Child : BaseEntity<Guid>
 				{
-					[DeleteBehavior(DeleteBehavior.Restrict)]
+					[DeleteBehavior(DeleteBehavior.Cascade)]
 					public Parent Parent { get; set; } = null!;
 				}
 				""";

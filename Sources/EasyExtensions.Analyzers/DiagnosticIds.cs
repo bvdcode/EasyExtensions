@@ -5,7 +5,7 @@ namespace EasyExtensions.Analyzers
 		public const string FileTooLong = "EEX0001";
 		public const string SealedKeyword = "EEX0002";
 		public const string MultipleTopLevelTypes = "EEX0003";
-		public const string DeleteBehaviorMustBeRestrict = "EEX0004";
+		public const string ExplicitDeleteBehavior = "EEX0004";
 		public const string EfFluentModelConfiguration = "EEX0005";
 		public const string EntityBaseType = "EEX0006";
 		public const string EntityDtoBaseType = "EEX0007";
@@ -17,5 +17,10 @@ namespace EasyExtensions.Analyzers
 		public const string EnumDto = "EEX0013";
 		public const string ExplicitLocalVariableType = "EEX0014";
 		public const string EfUntrackedMutation = "EEX0015";
+		public const string DbContextMember = "EEX0016";
+		public const string DictionaryColumnType = "EEX0017";
+		public const string EntityColumnName = "EEX0018";
+		public const string EntityJsonColumn = "EEX0019";
+		public const string EntityTableName = "EEX0020";
 	}
 }

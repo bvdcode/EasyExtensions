@@ -34,42 +34,38 @@ namespace EasyExtensions.Analyzers
 				return;
 			}
 
-			if (!IsAllowed(
-				property,
-				declaration.Initializer.Value))
+			string? fix = GetInitializerFix(property, declaration.Initializer.Value);
+			if (fix is not null)
 			{
 				context.ReportDiagnostic(Diagnostic.Create(
 					DiagnosticDescriptors.EntityPropertyInitializer,
 					declaration.Initializer.GetLocation(),
-					property.Name));
+					fix));
 			}
 		}
 
-		private static bool IsAllowed(
+		private static string? GetInitializerFix(
 			IPropertySymbol property,
 			ExpressionSyntax initializer)
 		{
-			if (property.NullableAnnotation != NullableAnnotation.NotAnnotated)
+			if (property.NullableAnnotation == NullableAnnotation.NotAnnotated)
 			{
-				return false;
+				if (!IsByteArray(property.Type) && property.Type.SpecialType != SpecialType.System_String && IsCollection(property.Type))
+				{
+					return initializer is CollectionExpressionSyntax { Elements.Count: 0 }
+						? null
+						: $"Use [] or remove the initializer for entity property '{property.Name}'";
+				}
+
+				if (property.Type.IsReferenceType)
+				{
+					return IsNullForgiving(initializer)
+						? null
+						: $"Use null! or remove the initializer for entity property '{property.Name}'";
+				}
 			}
 
-			if (property.Type.SpecialType == SpecialType.System_String)
-			{
-				return IsNullForgiving(initializer);
-			}
-
-			if (IsByteArray(property.Type))
-			{
-				return IsNullForgiving(initializer);
-			}
-
-			if (IsCollection(property.Type))
-			{
-				return initializer is CollectionExpressionSyntax collection && collection.Elements.Count == 0;
-			}
-
-			return property.Type.IsReferenceType && IsNullForgiving(initializer);
+			return $"Remove the initializer for entity property '{property.Name}'";
 		}
 
 		private static bool IsByteArray(ITypeSymbol type)
