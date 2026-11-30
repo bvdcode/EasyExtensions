@@ -5,7 +5,7 @@ Rule ID | Category | Severity | Notes
 EEX0001 | Maintainability | Error | FileLengthAnalyzer with a hard 400-line maximum
 EEX0002 | Design | Error | SealedKeywordAnalyzer
 EEX0003 | Maintainability | Error | TopLevelTypeCountAnalyzer
-EEX0004 | EntityFrameworkCore | Error | DeleteBehaviorRestrictAnalyzer
+EEX0004 | EntityFrameworkCore | Error | Require an explicit DeleteBehavior attribute with a defined enum value
 EEX0005 | EntityFrameworkCore | Error | EfFluentModelConfigurationAnalyzer
 EEX0006 | EntityFrameworkCore | Error | EntityBaseTypeAnalyzer
 EEX0007 | Design | Error | EntityDtoBaseTypeAnalyzer

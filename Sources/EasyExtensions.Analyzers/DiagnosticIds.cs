@@ -5,7 +5,7 @@ namespace EasyExtensions.Analyzers
 		public const string FileTooLong = "EEX0001";
 		public const string SealedKeyword = "EEX0002";
 		public const string MultipleTopLevelTypes = "EEX0003";
-		public const string DeleteBehaviorMustBeRestrict = "EEX0004";
+		public const string ExplicitDeleteBehavior = "EEX0004";
 		public const string EfFluentModelConfiguration = "EEX0005";
 		public const string EntityBaseType = "EEX0006";
 		public const string EntityDtoBaseType = "EEX0007";

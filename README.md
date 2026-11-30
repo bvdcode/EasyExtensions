@@ -70,7 +70,7 @@ The analyzer package enables the following build errors by default. Their severi
 | `EEX0001` | C# files stay within a hard maximum of 400 significant lines. |
 | `EEX0002` | The `sealed` keyword is not used. |
 | `EEX0003` | Each file contains one top-level class, record, interface, or enum, except a Mediator request with its handlers. |
-| `EEX0004` | Every EF Core relationship has a dependent navigation using `[DeleteBehavior(DeleteBehavior.Restrict)]`. |
+| `EEX0004` | Specify delete behavior explicitly with `[DeleteBehavior(...)]` on the dependent navigation. Any defined `DeleteBehavior` value is accepted. |
 | `EEX0005` | EF Core data models use data annotations. The rule allows `Entity`, `Property`, `HasConversion`, and shadow property configuration. |
 | `EEX0006` | Entities rooted in `DbSet<T>`, `[Table]`, or an existing `BaseEntity<T>` graph derive from `BaseEntity<T>`, except explicit natural-key entities with `[Key]` and no conventional `Id`. |
 | `EEX0007` | `*Dto` types with a non-nullable value-type `Id` derive from `BaseDto<T>`. |

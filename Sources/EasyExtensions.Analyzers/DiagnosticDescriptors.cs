@@ -39,14 +39,14 @@ namespace EasyExtensions.Analyzers
 			description: "Classes, records, interfaces, and enums should be stored in separate files. A mediator request and its handlers may share a file.",
 			customTags: EnforcedSeverityTags);
 
-		public static readonly DiagnosticDescriptor DeleteBehaviorMustBeRestrict = new(
-			DiagnosticIds.DeleteBehaviorMustBeRestrict,
-			"Use restrictive delete behavior",
-			"Add [DeleteBehavior(DeleteBehavior.Restrict)] to the dependent reference navigation for '{0}'",
+		public static readonly DiagnosticDescriptor ExplicitDeleteBehavior = new(
+			DiagnosticIds.ExplicitDeleteBehavior,
+			"Specify relationship delete behavior explicitly",
+			"Choose a DeleteBehavior value in [DeleteBehavior(...)] on the dependent navigation for '{0}'",
 			"EntityFrameworkCore",
 			DiagnosticSeverity.Error,
 			isEnabledByDefault: true,
-			description: "Entity Framework Core relationship navigations must prevent cascade deletes.",
+			description: "Specify what happens to dependent entities when the principal is deleted. The rule accepts any defined DeleteBehavior value.",
 			customTags: CompilationEndEnforcedSeverityTags);
 
 		public static readonly DiagnosticDescriptor EfFluentModelConfiguration = new(

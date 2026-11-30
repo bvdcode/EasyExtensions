@@ -1,4 +1,3 @@
-using System;
 using System.Collections.Generic;
 using System.Collections.Immutable;
 using System.Linq;
@@ -11,7 +10,7 @@ namespace EasyExtensions.Analyzers
 	public class DeleteBehaviorRestrictAnalyzer : DiagnosticAnalyzer
 	{
 		public override ImmutableArray<DiagnosticDescriptor> SupportedDiagnostics =>
-			[DiagnosticDescriptors.DeleteBehaviorMustBeRestrict];
+			[DiagnosticDescriptors.ExplicitDeleteBehavior];
 
 		public override void Initialize(AnalysisContext context)
 		{
@@ -24,11 +23,15 @@ namespace EasyExtensions.Analyzers
 		{
 			INamedTypeSymbol? deleteBehaviorType = context.Compilation.GetTypeByMetadataName(
 				"Microsoft.EntityFrameworkCore.DeleteBehavior");
-			object? restrictValue = deleteBehaviorType?
-				.GetMembers("Restrict")
+			if (deleteBehaviorType is null)
+			{
+				return;
+			}
+
+			HashSet<object> validBehaviors = new(deleteBehaviorType.GetMembers()
 				.OfType<IFieldSymbol>()
-				.FirstOrDefault()?
-				.ConstantValue;
+				.Select(field => field.ConstantValue)
+				.OfType<object>());
 			HashSet<INamedTypeSymbol> entities = EntityModel.DiscoverEntityTypes(context.Compilation);
 			HashSet<IPropertySymbol> analyzedProperties = new(SymbolEqualityComparer.Default);
 
@@ -56,13 +59,13 @@ namespace EasyExtensions.Analyzers
 						continue;
 					}
 
-					if (!isCollection && HasRestrictAttribute(property, restrictValue))
+					if (!isCollection && HasExplicitDeleteBehavior(property, validBehaviors))
 					{
 						continue;
 					}
 
 					context.ReportDiagnostic(Diagnostic.Create(
-						DiagnosticDescriptors.DeleteBehaviorMustBeRestrict,
+						DiagnosticDescriptors.ExplicitDeleteBehavior,
 						property.Locations[0],
 						property.Name));
 				}
@@ -87,16 +90,15 @@ namespace EasyExtensions.Analyzers
 				SymbolEqualityComparer.Default.Equals(inverseTarget, sourceType));
 		}
 
-		private static bool HasRestrictAttribute(IPropertySymbol property, object? restrictValue)
+		private static bool HasExplicitDeleteBehavior(IPropertySymbol property, ISet<object> validBehaviors)
 		{
 			AttributeData? attribute = SymbolHelpers.GetAttribute(
 				property,
 				"Microsoft.EntityFrameworkCore",
 				"DeleteBehaviorAttribute");
-			return attribute is not null &&
-				attribute.ConstructorArguments.Length == 1 &&
-				restrictValue is not null &&
-				Equals(attribute.ConstructorArguments[0].Value, restrictValue);
+			return attribute is not null && attribute.ConstructorArguments.Length == 1 &&
+				attribute.ConstructorArguments[0] is { Kind: TypedConstantKind.Enum, Value: { } value } &&
+				validBehaviors.Contains(value);
 		}
 
 		private static IEnumerable<IPropertySymbol> GetProperties(INamedTypeSymbol type)
