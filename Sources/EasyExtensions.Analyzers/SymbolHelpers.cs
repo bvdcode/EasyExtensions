@@ -53,6 +53,13 @@ namespace EasyExtensions.Analyzers
 				type.ContainingNamespace.ToDisplayString() == namespaceName;
 		}
 
+		public static ITypeSymbol UnwrapNullableValueType(ITypeSymbol type)
+		{
+			return type is INamedTypeSymbol { OriginalDefinition.SpecialType: SpecialType.System_Nullable_T } nullable
+				? nullable.TypeArguments[0]
+				: type;
+		}
+
 		public static AttributeData? GetAttribute(
 			ISymbol symbol,
 			string namespaceName,

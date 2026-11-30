@@ -22,8 +22,7 @@ namespace EasyExtensions.Analyzers
 		private static void AnalyzeProperty(SymbolAnalysisContext context)
 		{
 			IPropertySymbol property = (IPropertySymbol)context.Symbol;
-			AttributeData? column = SymbolHelpers.GetAttribute(
-				property, "System.ComponentModel.DataAnnotations.Schema", "ColumnAttribute");
+			AttributeData? column = EntityModel.GetColumnAttribute(property);
 			if (column?.ApplicationSyntaxReference?.GetSyntax(context.CancellationToken) is not AttributeSyntax attribute)
 			{
 				return;
@@ -42,13 +41,9 @@ namespace EasyExtensions.Analyzers
 				property.Name));
 		}
 
-		private static bool IsDictionary(ITypeSymbol type)
+		internal static bool IsDictionary(ITypeSymbol type)
 		{
-			if (type is INamedTypeSymbol { OriginalDefinition.SpecialType: SpecialType.System_Nullable_T } nullableType)
-			{
-				type = nullableType.TypeArguments[0];
-			}
-
+			type = SymbolHelpers.UnwrapNullableValueType(type);
 			return (type is INamedTypeSymbol namedType && IsDictionaryInterface(namedType)) ||
 				type.AllInterfaces.Any(IsDictionaryInterface);
 		}

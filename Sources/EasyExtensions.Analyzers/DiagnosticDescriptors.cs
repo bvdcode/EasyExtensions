@@ -32,7 +32,7 @@ namespace EasyExtensions.Analyzers
 		public static readonly DiagnosticDescriptor MultipleTopLevelTypes = new(
 			DiagnosticIds.MultipleTopLevelTypes,
 			"Keep one top-level type per file",
-			"File contains {0} top-level types; keep each type in a separate file",
+			"Split the {0} top-level type declarations into separate files",
 			"Maintainability",
 			DiagnosticSeverity.Error,
 			isEnabledByDefault: true,
@@ -42,7 +42,7 @@ namespace EasyExtensions.Analyzers
 		public static readonly DiagnosticDescriptor DeleteBehaviorMustBeRestrict = new(
 			DiagnosticIds.DeleteBehaviorMustBeRestrict,
 			"Use restrictive delete behavior",
-			"Relationship navigation '{0}' must have a dependent navigation configured with [DeleteBehavior(DeleteBehavior.Restrict)]",
+			"Add [DeleteBehavior(DeleteBehavior.Restrict)] to the dependent reference navigation for '{0}'",
 			"EntityFrameworkCore",
 			DiagnosticSeverity.Error,
 			isEnabledByDefault: true,
@@ -52,11 +52,11 @@ namespace EasyExtensions.Analyzers
 		public static readonly DiagnosticDescriptor EfFluentModelConfiguration = new(
 			DiagnosticIds.EfFluentModelConfiguration,
 			"Do not configure the EF model with Fluent API",
-			"Configure the data model with data annotations instead of '{0}'",
+			"Fluent API call '{0}' configures the EF model. Use a data annotation where supported.",
 			"EntityFrameworkCore",
 			DiagnosticSeverity.Error,
 			isEnabledByDefault: true,
-			description: "Entity Framework Core model configuration must use data annotations rather than ModelBuilder or metadata builder APIs.",
+			description: "Use data annotations for EF Core model configuration. The rule allows Entity, Property, HasConversion, and shadow property configuration.",
 			customTags: EnforcedSeverityTags);
 
 		public static readonly DiagnosticDescriptor EntityBaseType = new(
@@ -66,7 +66,7 @@ namespace EasyExtensions.Analyzers
 			"EntityFrameworkCore",
 			DiagnosticSeverity.Error,
 			isEnabledByDefault: true,
-			description: "Entity types exposed through DbSet<T> or marked with TableAttribute must use the EasyExtensions entity base type.",
+			description: "Entities discovered through DbSet<T>, [Table], or the entity navigation graph must derive from BaseEntity<T>. Entities with an explicit [Key] and no conventional Id are exempt.",
 			customTags: CompilationEndEnforcedSeverityTags);
 
 		public static readonly DiagnosticDescriptor EntityDtoBaseType = new(
@@ -76,7 +76,7 @@ namespace EasyExtensions.Analyzers
 			"Design",
 			DiagnosticSeverity.Error,
 			isEnabledByDefault: true,
-			description: "DTO types that declare a non-nullable value-type Id represent entities and must use the EasyExtensions DTO base type.",
+			description: "Concrete classes ending in Dto that declare a non-nullable value-type Id must derive from BaseDto<T>.",
 			customTags: EnforcedSeverityTags);
 
 		public static readonly DiagnosticDescriptor QuartzJobTrigger = new(
@@ -92,7 +92,7 @@ namespace EasyExtensions.Analyzers
 		public static readonly DiagnosticDescriptor RawSql = new(
 			DiagnosticIds.RawSql,
 			"Do not use raw SQL",
-			"Raw SQL API '{0}' is prohibited; use Entity Framework Core queries and models",
+			"Raw SQL API '{0}' is prohibited. Use EF Core queries and tracked entity changes for database access.",
 			"EntityFrameworkCore",
 			DiagnosticSeverity.Error,
 			isEnabledByDefault: true,
@@ -102,7 +102,7 @@ namespace EasyExtensions.Analyzers
 		public static readonly DiagnosticDescriptor EntityMemberUtcSuffix = new(
 			DiagnosticIds.EntityMemberUtcSuffix,
 			"Do not suffix entity members with Utc",
-			"Entity member '{0}' must not end with 'Utc'",
+			"Remove the 'Utc' suffix from entity member '{0}'",
 			"EntityFrameworkCore",
 			DiagnosticSeverity.Error,
 			isEnabledByDefault: true,
@@ -111,8 +111,8 @@ namespace EasyExtensions.Analyzers
 
 		public static readonly DiagnosticDescriptor Reflection = new(
 			DiagnosticIds.Reflection,
-			"Reflection discovery or invocation requires explicit approval",
-			"Reflection discovery or invocation API '{0}' requires explicit approval and suppression of this diagnostic",
+			"Reflection requires an approved exception",
+			"Reflection API '{0}' requires an approved local suppression",
 			"Usage",
 			DiagnosticSeverity.Error,
 			isEnabledByDefault: true,
@@ -121,18 +121,18 @@ namespace EasyExtensions.Analyzers
 
 		public static readonly DiagnosticDescriptor EntityPropertyInitializer = new(
 			DiagnosticIds.EntityPropertyInitializer,
-			"Use an approved entity property initializer",
-			"Initializer for entity property '{0}' is not allowed",
+			"Use a supported entity property initializer",
+			"{0}",
 			"EntityFrameworkCore",
 			DiagnosticSeverity.Error,
 			isEnabledByDefault: true,
-			description: "Entity properties may only initialize non-nullable strings with string.Empty, collections with [], and other non-nullable reference types with null!.",
+			description: "Leave nullable properties and scalar value types without an initializer. For non-nullable collections, use [] if an initializer is needed. For byte arrays and other non-nullable references, use null! if needed.",
 			customTags: EnforcedSeverityTags);
 
 		public static readonly DiagnosticDescriptor EnumDto = new(
 			DiagnosticIds.EnumDto,
 			"Do not create DTOs for enums",
-			"DTO '{0}' duplicates enum '{1}'; use the enum directly",
+			"Use enum '{1}' directly in place of DTO '{0}'",
 			"Design",
 			DiagnosticSeverity.Error,
 			isEnabledByDefault: true,
@@ -142,7 +142,7 @@ namespace EasyExtensions.Analyzers
 		public static readonly DiagnosticDescriptor EfUntrackedMutation = new(
 			DiagnosticIds.EfUntrackedMutation,
 			"Do not bypass the EF Core change tracker when modifying data",
-			"EF Core API '{0}' bypasses the change tracker; modify tracked entities and use SaveChanges or SaveChangesAsync",
+			"EF Core API '{0}' bypasses the change tracker. Modify tracked entities and call SaveChanges or SaveChangesAsync.",
 			"EntityFrameworkCore",
 			DiagnosticSeverity.Error,
 			isEnabledByDefault: true,
@@ -162,7 +162,7 @@ namespace EasyExtensions.Analyzers
 		public static readonly DiagnosticDescriptor DbContextMember = new(
 			DiagnosticIds.DbContextMember,
 			"Keep DbContext declarations limited to DbSets",
-			"Declare only DbSet properties, DbSet fields, and constructors without a body or with an empty body in a DbContext",
+			"Declare only instance DbSet<T> properties or fields and primary or empty instance constructors in a DbContext",
 			"EntityFrameworkCore",
 			DiagnosticSeverity.Error,
 			isEnabledByDefault: true,
@@ -172,11 +172,31 @@ namespace EasyExtensions.Analyzers
 		public static readonly DiagnosticDescriptor DictionaryColumnType = new(
 			DiagnosticIds.DictionaryColumnType,
 			"Do not specify a column type for a dictionary property",
-			"Remove TypeName from the Column attribute on dictionary property '{0}'",
+			"Remove TypeName from [Column] on dictionary property '{0}'. The EF Core provider infers the column type.",
 			"EntityFrameworkCore",
 			DiagnosticSeverity.Error,
 			isEnabledByDefault: true,
 			description: "Leave the column type of a dictionary property to the EF Core provider.",
 			customTags: EnforcedSeverityTags);
+
+		public static readonly DiagnosticDescriptor EntityColumnName = new(
+			DiagnosticIds.EntityColumnName,
+			"Specify a snake_case column name",
+			"Give property '{0}' a snake_case column name such as [Column(\"column_name\")]",
+			"EntityFrameworkCore",
+			DiagnosticSeverity.Error,
+			isEnabledByDefault: true,
+			description: "Properties persisted in EF Core columns must declare their column names in snake_case.",
+			customTags: CompilationEndEnforcedSeverityTags);
+
+		public static readonly DiagnosticDescriptor EntityJsonColumn = new(
+			DiagnosticIds.EntityJsonColumn,
+			"Let Npgsql map JSON columns from JsonElement",
+			"{0}. Npgsql maps JsonElement to jsonb by default.",
+			"EntityFrameworkCore",
+			DiagnosticSeverity.Error,
+			isEnabledByDefault: true,
+			description: "Npgsql maps JsonElement to jsonb by convention. Omit the explicit store type for scalar JSON columns.",
+			customTags: CompilationEndEnforcedSeverityTags);
 	}
 }

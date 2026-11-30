@@ -71,7 +71,7 @@ The analyzer package enables the following build errors by default. Their severi
 | `EEX0002` | The `sealed` keyword is not used. |
 | `EEX0003` | Each file contains one top-level class, record, interface, or enum, except a Mediator request with its handlers. |
 | `EEX0004` | Every EF Core relationship has a dependent navigation using `[DeleteBehavior(DeleteBehavior.Restrict)]`. |
-| `EEX0005` | EF Core data models use data annotations instead of Fluent API when an annotation equivalent exists; value converters and shadow-property configuration remain allowed. |
+| `EEX0005` | EF Core data models use data annotations. The rule allows `Entity`, `Property`, `HasConversion`, and shadow property configuration. |
 | `EEX0006` | Entities rooted in `DbSet<T>`, `[Table]`, or an existing `BaseEntity<T>` graph derive from `BaseEntity<T>`, except explicit natural-key entities with `[Key]` and no conventional `Id`. |
 | `EEX0007` | `*Dto` types with a non-nullable value-type `Id` derive from `BaseDto<T>`. |
 | `EEX0008` | Concrete Quartz `IJob` implementations declare `JobTriggerAttribute`. |
@@ -84,6 +84,8 @@ The analyzer package enables the following build errors by default. Their severi
 | `EEX0015` | EF Core `ExecuteUpdate`, `ExecuteDelete`, and their async variants are prohibited, including method-group references. Modify tracked entities and use `SaveChanges` / `SaveChangesAsync` instead. |
 | `EEX0016` | DbContext subclasses declare instance `DbSet<T>` properties or fields and use primary or empty-bodied instance constructors. Other members, including `OnModelCreating`, `OnConfiguring`, and `ConfigureConventions` overrides, require a local suppression. |
 | `EEX0017` | Dictionary properties omit `TypeName` in `[Column]`. Use `[Column("metadata")]` to specify the column name. |
+| `EEX0018` | EF entity properties stored in a column declare an explicit snake_case name with `[Column("column_name")]`. Navigation, unmapped, and computed properties without a mapping attribute are excluded. |
+| `EEX0019` | Scalar JSON columns use `JsonElement` or `JsonElement?` and omit `TypeName` in `[Column]`. Npgsql infers `jsonb` from the CLR type. |
 
 `EEX0015` resolves EF Core method symbols, so unrelated methods with the same names are unaffected. Tracked `Add`, `Update`, `Remove`, their range variants, and read-only `AsNoTracking` queries remain allowed. Raw SQL is covered separately by `EEX0009`.
 

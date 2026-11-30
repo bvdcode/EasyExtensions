@@ -19,3 +19,5 @@ EEX0014 | Style | Error | ExplicitLocalVariableTypeAnalyzer
 EEX0015 | EntityFrameworkCore | Error | EfUntrackedMutationAnalyzer
 EEX0016 | EntityFrameworkCore | Error | DbContextMemberAnalyzer
 EEX0017 | EntityFrameworkCore | Error | DictionaryColumnTypeAnalyzer
+EEX0018 | EntityFrameworkCore | Error | EntityColumnAnalyzer: explicit snake_case column names
+EEX0019 | EntityFrameworkCore | Error | EntityColumnAnalyzer: JsonElement with inferred jsonb storage

@@ -88,6 +88,11 @@ namespace EasyExtensions.Analyzers
 				"NotMappedAttribute") is not null;
 		}
 
+		public static AttributeData? GetColumnAttribute(IPropertySymbol property)
+		{
+			return SymbolHelpers.GetAttribute(property, "System.ComponentModel.DataAnnotations.Schema", "ColumnAttribute");
+		}
+
 		private static bool TryGetNavigationCandidate(
 			ITypeSymbol propertyType,
 			Compilation compilation,
@@ -178,7 +183,7 @@ namespace EasyExtensions.Analyzers
 				"TableAttribute") is not null;
 		}
 
-		private static bool HasComplexTypeAttribute(INamedTypeSymbol type)
+		public static bool HasComplexTypeAttribute(INamedTypeSymbol type)
 		{
 			return SymbolHelpers.GetAttribute(
 				type,

@@ -19,5 +19,7 @@ namespace EasyExtensions.Analyzers
 		public const string EfUntrackedMutation = "EEX0015";
 		public const string DbContextMember = "EEX0016";
 		public const string DictionaryColumnType = "EEX0017";
+		public const string EntityColumnName = "EEX0018";
+		public const string EntityJsonColumn = "EEX0019";
 	}
 }
