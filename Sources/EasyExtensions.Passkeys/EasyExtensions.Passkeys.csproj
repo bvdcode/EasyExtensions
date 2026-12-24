@@ -16,8 +16,8 @@
   <ItemGroup>
     <None Include="README.md" Pack="true" PackagePath="/" />
     <None Include="../../LICENSE.md" Pack="true" PackagePath="/" />
-    <PackageReference Include="System.Formats.Cbor" Version="11.0.0" />
-    <PackageReference Include="Microsoft.SourceLink.GitHub" Version="11.0.100" PrivateAssets="All" />
+    <PackageReference Include="System.Formats.Cbor" Version="11.0.1" />
+    <PackageReference Include="Microsoft.SourceLink.GitHub" Version="11.0.101" PrivateAssets="All" />
     <ProjectReference Include="../EasyExtensions.Analyzers/EasyExtensions.Analyzers.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="false" PrivateAssets="all" />
   </ItemGroup>
 </Project>

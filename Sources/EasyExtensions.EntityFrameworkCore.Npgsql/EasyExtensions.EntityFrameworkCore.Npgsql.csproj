@@ -28,10 +28,10 @@
 		<None Include="..\..\README.md" Pack="true" PackagePath="\" />
 		<None Include="packageIcon.png" Pack="true" PackagePath="\" />
 		<None Include="..\..\LICENSE.md" Pack="true" PackagePath="LICENSE.md" />
-		<PackageReference Include="Microsoft.EntityFrameworkCore" Version="11.0.0" />
+		<PackageReference Include="Microsoft.EntityFrameworkCore" Version="11.0.1" />
 		<PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" Version="11.0.0" />
-		<PackageReference Include="Microsoft.EntityFrameworkCore.Proxies" Version="11.0.0" />
-		<PackageReference Include="Microsoft.SourceLink.GitHub" Version="11.0.100" PrivateAssets="All" />
+		<PackageReference Include="Microsoft.EntityFrameworkCore.Proxies" Version="11.0.1" />
+		<PackageReference Include="Microsoft.SourceLink.GitHub" Version="11.0.101" PrivateAssets="All" />
 	</ItemGroup>
 	<ItemGroup>
 	  <InternalsVisibleTo Include="EasyExtensions.Tests" />
