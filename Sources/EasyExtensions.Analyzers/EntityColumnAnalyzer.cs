@@ -73,24 +73,32 @@ namespace EasyExtensions.Analyzers
 			bool hasExplicitType = typeName.Key is not null;
 			INamedTypeSymbol? type = SymbolHelpers.UnwrapNullableValueType(property.Type) as INamedTypeSymbol;
 
-			if (type is not null && SymbolHelpers.Matches(type, "System.Text.Json", "JsonElement", 0))
+			if (IsJsonType(type, "JsonElement"))
 			{
 				return hasExplicitType ? $"Remove TypeName from [Column] on JsonElement property '{property.Name}'" : null;
 			}
 
-			string? storeType = (typeName.Value.Value as string)?.Trim();
-			bool isJsonStoreType = string.Equals(storeType, "json", StringComparison.OrdinalIgnoreCase) ||
-				string.Equals(storeType, "jsonb", StringComparison.OrdinalIgnoreCase);
-			bool isJsonDocument = type is not null && SymbolHelpers.Matches(type, "System.Text.Json", "JsonDocument", 0);
-			bool hasUnsupportedJsonType = isJsonStoreType &&
-				(type is null || !DictionaryColumnTypeAnalyzer.IsDictionary(property.Type));
-			if (!isJsonDocument && !hasUnsupportedJsonType)
+			if (!IsJsonType(type, "JsonDocument") && !UsesExplicitJsonStorage(property, typeName.Value))
 			{
 				return null;
 			}
 
 			string changePropertyType = $"Use JsonElement or JsonElement? for property '{property.Name}'";
 			return hasExplicitType ? changePropertyType + " and remove TypeName from [Column]" : changePropertyType;
+		}
+
+		private static bool IsJsonType(INamedTypeSymbol? type, string typeName)
+		{
+			return type is not null && SymbolHelpers.Matches(type, "System.Text.Json", typeName, 0);
+		}
+
+		private static bool UsesExplicitJsonStorage(IPropertySymbol property, TypedConstant typeName)
+		{
+			string? storeType = (typeName.Value as string)?.Trim();
+			return (string.Equals(storeType, "json", StringComparison.OrdinalIgnoreCase) ||
+				string.Equals(storeType, "jsonb", StringComparison.OrdinalIgnoreCase)) &&
+				(SymbolHelpers.UnwrapNullableValueType(property.Type) is not INamedTypeSymbol ||
+					!DictionaryColumnTypeAnalyzer.IsDictionary(property.Type));
 		}
 	}
 }
