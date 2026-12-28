@@ -30,7 +30,8 @@ namespace EasyExtensions.Analyzers.Tests
 				new DbContextMemberAnalyzer(),
 				new DictionaryColumnTypeAnalyzer(),
 				new EntityColumnAnalyzer(),
-				new EntityTableNameAnalyzer()
+				new EntityTableNameAnalyzer(),
+				new EntityMethodAnalyzer()
 			];
 
 			foreach (DiagnosticAnalyzer analyzer in analyzers)

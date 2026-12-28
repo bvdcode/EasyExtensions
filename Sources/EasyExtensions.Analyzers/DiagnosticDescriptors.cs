@@ -208,5 +208,15 @@ namespace EasyExtensions.Analyzers
 			isEnabledByDefault: true,
 			description: "Specify the table name on the root entity of a mapped hierarchy. Any explicit table name on a derived or owned entity must also be snake_case.",
 			customTags: CompilationEndEnforcedSeverityTags);
+
+		public static readonly DiagnosticDescriptor EntityMethod = new(
+			DiagnosticIds.EntityMethod,
+			"Do not declare methods in EF entities",
+			"Remove method '{0}' from entity model '{1}'",
+			"EntityFrameworkCore",
+			DiagnosticSeverity.Error,
+			isEnabledByDefault: true,
+			description: "EF entity models may contain mapped properties and constructors, but they must not declare methods.",
+			customTags: EnforcedSeverityTags);
 	}
 }

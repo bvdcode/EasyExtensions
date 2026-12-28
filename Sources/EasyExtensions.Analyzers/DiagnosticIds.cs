@@ -22,5 +22,6 @@ namespace EasyExtensions.Analyzers
 		public const string EntityColumnName = "EEX0018";
 		public const string EntityJsonColumn = "EEX0019";
 		public const string EntityTableName = "EEX0020";
+		public const string EntityMethod = "EEX0021";
 	}
 }
